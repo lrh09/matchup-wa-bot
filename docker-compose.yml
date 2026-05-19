@@ -1,0 +1,21 @@
+services:
+  matchup-wa:
+    build: .
+    container_name: matchup-wa
+    restart: unless-stopped
+    networks:
+      - custom-network
+    env_file:
+      - .env
+    volumes:
+      # Mount Claude Code config so `claude -p` runs with the host's Max-subscription auth.
+      # Read-only — bot only reads tokens, never mutates.
+      - ${HOME}/.claude:/root/.claude:ro
+      # Persist sqlite across container restarts
+      - ./bot.db:/app/bot.db
+    expose:
+      - "3000"
+
+networks:
+  custom-network:
+    external: true
